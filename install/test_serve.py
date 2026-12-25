@@ -35,8 +35,8 @@ class LaunchContract(unittest.TestCase):
                 '/usr/local/bin/spark', 'serve', MODEL, '--port', str(8894 + rank), '--no-tui',
                 '--model-name', 'sparkseek', '--rank', str(rank), '--world-size', '4',
                 '--ep-size', '4', '--tp-size', '1', '--master-addr', '192.0.2.17',
-                '--master-port', '29610', '--max-seq-len', '1048576', '--max-num-seqs', '16',
-                '--max-batch-size', '16', '--max-prefill-tokens', '32768',
+                '--master-port', '29610', '--max-seq-len', '1048576', '--max-num-seqs', '64',
+                '--max-batch-size', '64', '--max-prefill-tokens', '32768',
                 '--vision-max-request-rows', '65536', '--vision-max-inflight-rows', '131072',
                 '--tool-call-parser', 'deepseek_v41', '--tool-max-tokens', '65536',
                 '--request-timeout', '0', '--enable-prefix-caching', '--ssm-cache-slots', '256',
@@ -56,7 +56,7 @@ class LaunchContract(unittest.TestCase):
                 'ATLAS_PREFILL_BURST_MAX_TOKENS': '4096',
                 'ATLAS_PREFILL_CODISPATCH': '1', 'ATLAS_PREFILL_CODISPATCH_SETTLE_MS': '3',
                 'ATLAS_PREFILL_CODISPATCH_WINDOW_MS': '20', 'ATLAS_PREFILL_QUEUE_FIRST_CHUNK': '1',
-                'ATLAS_DSV41_DRAFT': '1', 'ATLAS_DFLASH_TREE': '16', 'ATLAS_MTP_MAX_SEQS': '16',
+                'ATLAS_DSV41_DRAFT': '1', 'ATLAS_DFLASH_TREE': '16', 'ATLAS_MTP_MAX_SEQS': '64',
                 'ATLAS_MTP_DFLASH_CTX_SCOPED': '1', 'ATLAS_MTP_GATE_FORCE': '1',
                 'ATLAS_MTP_SPEC_THINK': '1', 'ATLAS_STRICT_SPEC': '1',
                 'ATLAS_MTP_DCUT_RATIO': '0.25', 'ATLAS_MTP_DCUT_MIN_SEQS': '5',
@@ -72,7 +72,7 @@ class LaunchContract(unittest.TestCase):
                 'ATLAS_DSV41_COPY_REPLY_MATCH': '8', 'ATLAS_DSV41_CHAIN_PASSES': '1',
                 'ATLAS_DSV41_CHAIN_MIN_SURV': '0.70', 'ATLAS_DSV41_WIDE_EM_MIN_M': '1',
                 'ATLAS_DFLASH_TREE_COST': '18.5,1.35,1.7,2.8', 'ATLAS_DSV41_GATE_MS': '18.5,1.35',
-                'ATLAS_MTP_K_LADDER': '1:15,2:5,4:3,8:5,16:3',
+                'ATLAS_MTP_K_LADDER': '1:15,2:5,4:3,8:5,16:3,64:1',
                 'ATLAS_RDMA_ALLREDUCE': '1', 'ATLAS_RDMA_ONESHOT': '1',
                 'ATLAS_RDMA_ONESHOT_MAX': '8388544', 'ATLAS_RDMA_ONESHOT_SM_STAGE': '1',
                 'ATLAS_RDMA_ONESHOT_STRIPE_MIN': '16384', 'ATLAS_RDMA_PAIR_CHAIN': '1',
@@ -83,10 +83,10 @@ class LaunchContract(unittest.TestCase):
                 'NCCL_NVLS_ENABLE': '0', 'NCCL_ALGO': 'Ring', 'NCCL_PROTO': 'Simple'})
             self.assertEqual(env['PATH'], '/usr/bin')
 
-    def test_up_to_sixteen_concurrent_sequences(self):
+    def test_up_to_sixty_four_concurrent_sequences(self):
         argv, _ = serve.launch(environment())
-        self.assertEqual(argv[argv.index('--max-num-seqs') + 1], '16')
-        self.assertEqual(argv[argv.index('--max-batch-size') + 1], '16')
+        self.assertEqual(argv[argv.index('--max-num-seqs') + 1], '64')
+        self.assertEqual(argv[argv.index('--max-batch-size') + 1], '64')
 
     def test_no_drafts_leaves_the_draft_head_and_its_switches_out(self):
         argv, env = serve.launch(environment(SPARKSEEK_DRAFTS='0', ATLAS_DSV41_DRAFT='1',
@@ -111,7 +111,7 @@ class LaunchContract(unittest.TestCase):
             SPARKSEEK_CONTEXT='65536', SPARKSEEK_PORT='9000'))
         value = lambda flag: argv[argv.index(flag) + 1]
         self.assertEqual(value('--num-drafts'), '3')
-        self.assertEqual(env['ATLAS_MTP_K_LADDER'], '1:3,2:3,4:3,8:3,16:3')
+        self.assertEqual(env['ATLAS_MTP_K_LADDER'], '1:3,2:3,4:3,8:3,16:3,64:1')
         self.assertEqual(value('--max-prefill-tokens'), '16384')
         self.assertEqual(env['ATLAS_DSV41_ROWS'], '16384')
         self.assertEqual(value('--max-seq-len'), '65536')
@@ -151,8 +151,8 @@ class LaunchContract(unittest.TestCase):
                     '/usr/local/bin/spark', 'serve', MODEL, '--port', str(8894 + int(rank)), '--no-tui',
                     '--model-name', 'sparkseek', '--rank', rank, '--world-size', '3',
                     '--ep-size', '3', '--tp-size', '1', '--master-addr', '192.0.2.17',
-                    '--master-port', '29610', '--max-seq-len', '1048576', '--max-num-seqs', '16',
-                    '--max-batch-size', '16', '--max-prefill-tokens', '32768',
+                    '--master-port', '29610', '--max-seq-len', '1048576', '--max-num-seqs', '64',
+                    '--max-batch-size', '64', '--max-prefill-tokens', '32768',
                     '--gpu-memory-utilization', '0.97',
                     '--vision-max-request-rows', '65536', '--vision-max-inflight-rows', '131072',
                     '--tool-call-parser', 'deepseek_v41', '--tool-max-tokens', '65536',

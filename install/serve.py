@@ -108,11 +108,11 @@ MODEL = {
 }
 # The release's draft head, a part of it on every rank, proposing --num-drafts
 # tokens (plus Markov tree speculation, MXFP6 draft head, and adaptive copy
-# drafts) across up to 16 concurrent sequences. Left out when drafts are off.
+# drafts) across up to 64 concurrent sequences. Left out when drafts are off.
 DRAFT = {
     'ATLAS_DSV41_DRAFT': '1',
     'ATLAS_DFLASH_TREE': '16',
-    'ATLAS_MTP_MAX_SEQS': '16',
+    'ATLAS_MTP_MAX_SEQS': '64',
     'ATLAS_MTP_DFLASH_CTX_SCOPED': '1',
     'ATLAS_MTP_GATE_FORCE': '1',
     'ATLAS_MTP_SPEC_THINK': '1',
@@ -258,7 +258,7 @@ def launch(environ):
             '--rank', str(rank), '--world-size', str(sparks), '--ep-size', str(sparks), '--tp-size', '1',
             '--master-addr', master, '--master-port', master_port,
             '--max-seq-len', str(chosen['context']),
-            '--max-num-seqs', '16', '--max-batch-size', '16',
+            '--max-num-seqs', '64', '--max-batch-size', '64',
             '--max-prefill-tokens', str(chosen['prefill_rows'])]
     if sparks == 3:
         argv += ['--gpu-memory-utilization', '0.97']
@@ -269,7 +269,8 @@ def launch(environ):
              '--ssm-cache-slots', '256']
     if chosen['drafts']:
         d = chosen['drafts']
-        ladder = f'1:{d},2:{min(d, 5)},4:{min(d, 3)},8:{min(d, 5)},16:{min(d, 3)}'
+        # One draft each past 16 sequences: 64 of them fill a verify's 128 rows.
+        ladder = f'1:{d},2:{min(d, 5)},4:{min(d, 3)},8:{min(d, 5)},16:{min(d, 3)},64:1'
         env.update(DRAFT, ATLAS_MTP_K_LADDER=ladder)
         env.update(TP3_DRAFT if sparks == 3 else TP4_DRAFT)
         argv += ['--speculative', '--num-drafts', str(d)]
