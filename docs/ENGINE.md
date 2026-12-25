@@ -5,8 +5,9 @@ SparkSeek serves DeepSeek-V4.1-Flash-1214 with
 [Atlas](https://github.com/Enntity/atlas), like SparkGLM and SparkQwen. This
 page records what Atlas already has, what V4.1 needs that it does not, and the
 order the work lands in. Status as of 2026-12-23 (`v0.7.0`): the pinned engine
-(`install/atlas-source.json`, commit `d6f367672`, tree `4d85be4a8ba9`, branch
-`upstream/deepseek-v41-flash-1214`, built on SM121 CUDA 13.5) loads DeepSeek's
+(`install/atlas-source.json`, commit `56540d8ef`, tree `a722d8f98b63`, branch
+`feat/dsv41-64-seqs` of `christopherowen/atlas`: Enntity/atlas `d6f367672` plus 64
+sequences, not yet run on Sparks, built on SM121 CUDA 13.5) loads DeepSeek's
 1214 release lossless as published with pure built-in defaults (`--drafts 15`,
 zero env overrides) and serves it on **both three and four Sparks**:
 - **4 Sparks (TP=4 closed RDMA ring)**: 32,768-row CED prefill (`8,192` /
@@ -56,7 +57,7 @@ kernels (`17 <= M <= 128`), 1-launch multi-sequence batched sparse attention,
 piecewise single- and multi-sequence layer CUDA graphs plus a single-graph
 DSpark draft body, Markov speculative tree drafting and verification with
 expected-rate draft cut, multi-rank batched short-prompt prefill
-(`prefill_multi`), batched speculative and plain multi-sequence decode up to 16
+(`prefill_multi`), batched speculative and plain multi-sequence decode up to 64
 sequences, adaptive copy speculation, zero-flag GB10 defaults
 (`dsv41_defaults.rs`), native multi-image ViT vision (chunk-sized 34,832-row
 window, 65K vision rows/request) with VL routing bias and Engram VL masking,

@@ -21,8 +21,9 @@ built-in defaults (`--drafts 15`, zero env overrides).** Set `WORKER` in `.env`
 to two hosts for 3 Sparks or three hosts for 4 Sparks and run `./start.sh` —
 cluster size, topology, and per-size defaults are selected automatically.
 
-`./start.sh` prepares the pinned engine (`d6f367672`,
-[Enntity/atlas](https://github.com/Enntity/atlas/tree/d6f367672), built on
+`./start.sh` prepares the pinned engine (`56540d8ef`,
+[christopherowen/atlas](https://github.com/christopherowen/atlas/tree/56540d8ef),
+[Enntity/atlas](https://github.com/Enntity/atlas) `d6f367672` plus 64 sequences, built on
 CUDA 13.5 SM121) and serves the full unmodified 1214 release with 1M-token
 context window (`3.91M` live KV tokens on 3 Sparks and `9.08M` live KV tokens
 on 4 Sparks via native FP4 compressed KV + MXFP4 indexer storage, reversible
@@ -169,8 +170,12 @@ curl -s http://127.0.0.1:8894/v1/chat/completions -H 'Content-Type: application/
 
 Limits of this release:
 
-- Up to 16 concurrent sequences (`--max-num-seqs 16 --max-batch-size 16`) with
-  batched speculative drafting and wide L3 MoE across all widths up to C=16.
+- Up to 64 concurrent sequences (`--max-num-seqs 64 --max-batch-size 64`) with
+  batched speculative drafting: the draft depths up to C=16 are unchanged, and
+  C=17..64 drafts one token each. This engine compiles and passes its unit
+  tests but has not served on Sparks yet; the figures above are from
+  `d6f367672` at 16 sequences. Sequence state is now taken out of live KV,
+  a calculated 1.1 GB per rank.
 - Three Sparks (switchless chain or K3 triangle ring) or four Sparks (closed
   ring); two Sparks do not fit the unmodified 1214 weights losslessly.
 - No speed or quality figure is claimed for the served engine until its

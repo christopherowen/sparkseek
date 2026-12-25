@@ -16,11 +16,11 @@ HERE = Path(__file__).resolve().parent
 class VersionQueries(unittest.TestCase):
     def test_engine_pin_is_the_three_and_four_spark_engine(self):
         pin = json.loads((HERE/'atlas-source.json').read_text())
-        self.assertEqual(pin['repository'], 'https://github.com/Enntity/atlas.git')
-        self.assertEqual(pin['branch'], 'upstream/deepseek-v41-flash-1214')
+        self.assertEqual(pin['repository'], 'https://github.com/christopherowen/atlas.git')
+        self.assertEqual(pin['branch'], 'feat/dsv41-64-seqs')
         self.assertEqual(pin['kernel_target'], 'deepseek-v4.1-flash')
-        self.assertEqual(pin['commit'], 'd6f367672bf3877aeddd3c3ca8f224a806488913')
-        self.assertEqual(pin['tree'], '4d85be4a8ba9d05e5640b53db99770b2841669b9')
+        self.assertEqual(pin['commit'], '56540d8efc51f8f3b1f3d05470009b09734ff230')
+        self.assertEqual(pin['tree'], 'a722d8f98b63ca05f6dea04ca03b876a18077876')
         self.assertIn('three Sparks', pin['note'])
         self.assertIn('four Sparks', pin['note'])
 
