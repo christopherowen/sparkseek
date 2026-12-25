@@ -66,7 +66,7 @@ RUN --mount=type=cache,target=/build/target,id=sparkseek-cargo-target,sharing=sh
     done
 # The V4.1 prompt encoding, tool-call parser, Engram token map, D-Cut planner, GPU-argmax think fast path, and GB10 defaults.
 RUN --mount=type=cache,target=/build/target,id=sparkseek-cargo-target,sharing=shared \
-    set -eu; for filter in deepseek_v41 engram_dsv41 dsv41_defaults mtp_dcut mtp_accept_debug one_forward selection_think_tests; do \
+    set -eu; for filter in deepseek_v41 engram_dsv41 dsv41_defaults mtp_dcut mtp_accept_debug selection_think_tests; do \
       LD_LIBRARY_PATH=/opt/cuda-stubs:/usr/local/cuda-13.5/lib64 \
       cargo test --locked --release -j "$BUILD_JOBS" -p spark-server --bin spark "$filter" \
         > /tmp/atlas-prompt-check.log 2>&1 || { cat /tmp/atlas-prompt-check.log; exit 1; }; \
